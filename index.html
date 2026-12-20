@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#fff7f1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.92em' font-size='88'>💌</text></svg>">
+<title>Tapsi__ - маленькое спасибо</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- пастельный фон -->
+<div class="bg" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="blob b4"></span>
+  <span class="grain"></span>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="pixel-fx" class="pixel-fx" aria-hidden="true"></canvas>
+
+<button class="sound-toggle" id="sound-toggle" type="button" aria-label="Выключить звук" aria-pressed="true">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
+</button>
+
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button class="sound-toggle music-toggle" id="music-toggle" type="button" hidden aria-label="Выключить музыку">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 17.6V5.9l9.5-1.9v11.7"/>
+    <circle cx="6.4" cy="18" r="2.7"/>
+    <circle cx="15.9" cy="16.1" r="2.7"/>
+  </svg>
+</button>
+
+<!-- спрайт иконок -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C12 21 3 14.6 3 8.9 3 6.1 5.2 4 7.8 4c1.7 0 3.3 1 4.2 2.5C13 5 14.5 4 16.2 4 18.8 4 21 6.1 21 8.9 21 14.6 12 21 12 21z"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6.6" cy="7.4" r="2.1"/><circle cx="12" cy="5.4" r="2.2"/><circle cx="17.4" cy="7.4" r="2.1"/><path d="M12 9.6c3.6 0 6.5 2.7 6.5 5.3 0 1.9-1.6 3.2-3.6 2.8-1.9-.4-3.8-.4-5.8 0-2 .4-3.6-.9-3.6-2.8 0-2.6 2.9-5.3 6.5-5.3z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.7 1.2 6.7-5.9-3.2-5.9 3.2 1.2-6.7-4.9-4.7 6.7-.9z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2c.7 4.6 2.6 6.5 7.2 7.2-4.6.7-6.5 2.6-7.2 7.2-.7-4.6-2.6-6.5-7.2-7.2C9.4 8.5 11.3 6.6 12 2z"/><path d="M19 15c.3 2 1.2 2.9 3.2 3.2-2 .3-2.9 1.2-3.2 3.2-.3-2-1.2-2.9-3.2-3.2 2-.3 2.9-1.2 3.2-3.2z" opacity=".7"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.2 4.2 0 01-.4-8.4 5.7 5.7 0 0110.7 1.7A3.7 3.7 0 0117 18.5H7z"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M15.2 3.1l5.7 5.7-8.3 8.3-2.7-2.7z"/><path d="M8.6 15.6l2.7 2.7c-.6 2.4-2.5 3.9-5.1 3.9-1.3 0-2.7-.6-3.2-1.2C5.5 20.5 5 17 8.6 15.6z"/></symbol>
+</svg>
+
+<main class="app">
+
+  <!-- прогресс -->
+  <header class="hud" id="hud">
+    <ol class="steps" id="steps">
+      <li class="step" data-step="1"><span class="step-dot">1</span><span class="step-label">Кисть</span></li>
+      <li class="step" data-step="2"><span class="step-dot">2</span><span class="step-label">Лайки</span></li>
+      <li class="step" data-step="3"><span class="step-dot">3</span><span class="step-label">Пары</span></li>
+      <li class="step step-key" data-step="0"><span class="step-dot">✦</span><span class="step-label">Ключ</span></li>
+    </ol>
+    <div class="rail"><i id="rail-fill"></i></div>
+  </header>
+
+  <!-- ЭКРАН 1: конверт -->
+  <section class="screen is-active" id="screen-hero">
+    <div class="hero">
+      <p class="eyebrow eyebrow-hand">письмо без повода</p>
+      <h1 class="hero-title">
+        <span class="hand-big">Тут кое-что</span>
+        <span class="hero-name">для <b>Tapsi__</b></span>
+      </h1>
+      <p class="hero-sub">Три уровня, ключ и подарок в конце.<br>Таймеров нет, так что можно не спешить.</p>
+
+      <button class="envelope" id="envelope" type="button" aria-label="Открыть письмо">
+        <span class="env-back"></span>
+        <span class="env-letter"><span class="env-letter-text">для Лизы</span></span>
+        <span class="env-front"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal">♥</span>
+      </button>
+
+      <p class="hint hint-center">нажми на конверт</p>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: уровни -->
+  <section class="screen" id="screen-levels">
+    <div class="card stage">
+
+      <!-- уровень 1 -->
+      <div class="level" id="level-1">
+        <div class="level-head">
+          <span class="level-tag">уровень 1 · сердце</span>
+          <h2>Заполни сердце</h2>
+          <p class="level-desc">Зажми и веди внутри контура. Кисть большая и за края не вылезет, так что просто закрась его целиком.</p>
+        </div>
+        <div class="paint-wrap" id="paint-wrap">
+          <canvas id="paint-canvas"></canvas>
+          <svg class="paint-edge" viewBox="-9 -9 118 118" aria-hidden="true">
+            <path d="M50 32 C50 10 78 4 92 20 C105 35 97 58 84 72 C71 86 57 95 50 99 C43 95 29 86 16 72 C3 58 -5 35 8 20 C22 4 50 10 50 32 Z" fill="none" stroke="rgba(224,120,165,.55)" stroke-width="1.3"/>
+          </svg>
+          <span class="brush" id="brush" aria-hidden="true"></span>
+          <span class="paint-flash" aria-hidden="true"></span>
+        </div>
+        <div class="meter">
+          <div class="meter-track"><i id="paint-fill"></i></div>
+          <span class="meter-num" id="paint-pct">0%</span>
+        </div>
+      </div>
+
+      <!-- уровень 2 -->
+      <div class="level" id="level-2">
+        <div class="level-head">
+          <span class="level-tag">уровень 2 · лайки</span>
+          <h2>Поймай 15 сердечек</h2>
+          <p class="level-desc">Сердечки летят вверх, пятнадцать штук, лови. Промахиваться можно сколько угодно: счётчик идёт только вверх.</p>
+        </div>
+        <div class="field" id="likes-field"></div>
+        <div class="meter">
+          <div class="meter-track"><i id="likes-fill"></i></div>
+          <span class="meter-num" id="likes-num">0 / 15</span>
+        </div>
+      </div>
+
+      <!-- уровень 3 -->
+      <div class="level" id="level-3">
+        <div class="level-head">
+          <span class="level-tag">уровень 3 · память</span>
+          <h2>Найди все пары</h2>
+          <p class="level-desc">Двенадцать карточек, шесть пар. Открывай по две и запоминай. На время тут никто не играет, думать можно сколько влезет.</p>
+        </div>
+        <div class="memory" id="memory"></div>
+        <div class="meter">
+          <div class="meter-track"><i id="memory-fill"></i></div>
+          <span class="meter-num" id="memory-num">0 / 6</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ЭКРАН 3: письмо -->
+  <section class="screen" id="screen-final">
+    <div class="card final">
+      <p class="eyebrow eyebrow-hand">ключ подошёл</p>
+      <h1 class="hand-big final-title">спасибо, Лиза</h1>
+      <svg class="title-stroke" viewBox="0 0 300 14" aria-hidden="true">
+        <path d="M4 9c44-6 84-6 124-3s92 4 168-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+
+      <div class="letter">
+        <p>Ты рисуешь мне арт, а я всё это время думал, чем ответить. Просто написать «спасибо» показалось слишком скучным - так появился этот маленький квест.</p>
+        <p>Спасибо, что ты такая. За открытость, за громкий смех, за то, что у тебя хватает сил и на работу, и на творчество, и на тиктоки, и на людей вокруг. Это правда, и я ценю это.</p>
+        <p class="letter-sign">Ты классная. Правда.</p>
+      </div>
+
+      <div class="divider" aria-hidden="true">
+        <svg viewBox="0 0 400 12" preserveAspectRatio="none">
+          <path d="M0 6c25-8 50-8 75 0s50 8 75 0 50-8 75 0 50 8 75 0 50-8 75 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="diploma">
+        <p class="diploma-kicker">настоящий, без шуток</p>
+        <h2 class="diploma-title">диплом</h2>
+        <p class="diploma-sub">выдан за особые заслуги</p>
+        <p class="diploma-name">Tapsi__</p>
+        <p class="diploma-role">человек, который заставляет меня чувствовать тепло</p>
+        <div class="diploma-foot">
+          <p class="diploma-note">Без повода и без срока годности.<br>Обмену и возврату не подлежит.</p>
+          <svg class="stamp" viewBox="0 0 130 130" aria-hidden="true">
+            <defs>
+              <path id="stamp-arc-top" d="M65,65 m-41,0 a41,41 0 1,1 82,0"/>
+              <path id="stamp-arc-bottom" d="M65,65 m-41,0 a41,41 0 1,0 82,0"/>
+              <filter id="stamp-rough" x="-15%" y="-15%" width="130%" height="130%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+            <g filter="url(#stamp-rough)">
+              <circle cx="65" cy="65" r="56" fill="none" stroke="currentColor" stroke-width="3.4"/>
+              <circle cx="65" cy="65" r="50" fill="none" stroke="currentColor" stroke-width="1"/>
+              <circle cx="65" cy="65" r="34" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <text class="stamp-text" fill="currentColor">
+                <textPath href="#stamp-arc-top" startOffset="50%" text-anchor="middle">TAPSI__</textPath>
+              </text>
+              <text class="stamp-text stamp-text-small" fill="currentColor">
+                <textPath href="#stamp-arc-bottom" startOffset="50%" text-anchor="middle">ЧЕЛОВЕК ТЕПЛА</textPath>
+              </text>
+              <path transform="translate(65 63) scale(1.55) translate(-12 -12)" d="M12 21C12 21 3 14.6 3 8.9 3 6.1 5.2 4 7.8 4c1.7 0 3.3 1 4.2 2.5C13 5 14.5 4 16.2 4 18.8 4 21 6.1 21 8.9 21 14.6 12 21 12 21z" fill="currentColor"/>
+              <path d="M65 84v9M60.5 88.5h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="key-block">
+        <svg class="key" id="final-key" viewBox="0 0 210 96" aria-hidden="true">
+          <g class="key-part" id="kp-ring">
+            <circle cx="34" cy="48" r="22" fill="none" stroke="currentColor" stroke-width="11"/>
+            <circle cx="34" cy="48" r="5" fill="currentColor"/>
+          </g>
+          <g class="key-part" id="kp-shaft">
+            <rect x="56" y="42" width="118" height="12" rx="6" fill="currentColor"/>
+          </g>
+          <g class="key-part" id="kp-teeth">
+            <rect x="126" y="54" width="12" height="24" rx="4" fill="currentColor"/>
+            <rect x="148" y="54" width="12" height="17" rx="4" fill="currentColor"/>
+          </g>
+        </svg>
+        <p class="key-title">ключ собран</p>
+        <p class="key-sub">и он открывает вот это</p>
+      </div>
+
+      <div class="gift">
+        <div class="gift-top">
+          <span class="gift-tag">награда за квест</span>
+          <span class="gift-tag gift-tag-right">cape · aurora</span>
+        </div>
+
+        <div class="gift-main">
+          <div class="gift-slot">
+            <img class="cape" src="cape.svg" alt="Накидка Aurora" width="96" height="160">
+          </div>
+          <div class="gift-info">
+            <p class="gift-kicker">minecraft · плащ</p>
+            <h3 class="gift-title">Aurora</h3>
+            <p class="gift-sub">Пастельное северное сияние. Висит на спине, видно всем на сервере.</p>
+          </div>
+        </div>
+
+        <div class="gift-code-row">
+          <code class="gift-code" id="key-code">•••••-•••••-•••••-•••••-•••••</code>
+        </div>
+
+        <a class="gift-cta" id="redeem" href="https://www.minecraft.net/en-us/redeem" target="_blank" rel="noopener">активировать</a>
+
+        <p class="gift-note" id="key-note">Кнопка кладёт код в буфер и открывает minecraft.net/redeem. Там вставляешь его в поле и жмёшь Redeem.</p>
+      </div>
+
+      <div class="final-actions">
+        <button class="btn btn-ghost" id="replay" type="button">пройти заново</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- награда за уровень -->
+<div class="reward" id="reward" hidden>
+  <div class="reward-card">
+    <div class="frag" id="reward-frag" aria-hidden="true">
+      <svg class="frag-key" viewBox="0 0 210 96">
+        <g class="fp" data-part="1">
+          <circle cx="34" cy="48" r="22" fill="none" stroke="currentColor" stroke-width="11"/>
+          <circle cx="34" cy="48" r="5" fill="currentColor"/>
+        </g>
+        <g class="fp" data-part="2">
+          <rect x="56" y="42" width="118" height="12" rx="6" fill="currentColor"/>
+        </g>
+        <g class="fp" data-part="3">
+          <rect x="126" y="54" width="12" height="24" rx="4" fill="currentColor"/>
+          <rect x="148" y="54" width="12" height="17" rx="4" fill="currentColor"/>
+        </g>
+      </svg>
+    </div>
+    <h3 id="reward-title">Уровень пройден</h3>
+    <p id="reward-text">Фрагмент ключа у тебя.</p>
+    <button class="btn" id="reward-next" type="button">Дальше</button>
+  </div>
+</div>
+
+<noscript>
+  <p style="text-align:center;padding:24px">Включи JavaScript - без него уровни не пройдутся.</p>
+</noscript>
+
+<script src="app.js"></script>
+</body>
+</html>
