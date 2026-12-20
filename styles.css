@@ -30,6 +30,9 @@
   --font: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
   --hand: "Caveat", "Segoe Script", cursive;
 
+  /* кот-курсор: 24 27 - горячая точка на морде */
+  --cursor: url("cursor.png") 24 27, auto;
+
   --ease: cubic-bezier(.2,.8,.25,1);
 }
 
@@ -46,6 +49,7 @@ body{
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   padding: 0 20px max(40px, env(safe-area-inset-bottom));
+  cursor: var(--cursor);
 }
 
 body.is-locked{ overflow: hidden; }
@@ -282,7 +286,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .btn{
   appearance: none;
   border: 0;
-  cursor: pointer;
+  cursor: var(--cursor);
   padding: 14px 30px;
   border-radius: 99px;
   font-weight: 800;
@@ -320,7 +324,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
   border: 1px solid rgba(255,255,255,.9);
   background: rgba(255,255,255,.72);
   backdrop-filter: blur(8px);
-  cursor: pointer;
+  cursor: var(--cursor);
   box-shadow: 0 8px 20px -12px rgba(105,64,120,.6);
   transition: transform .25s var(--ease), background .25s;
 }
@@ -407,7 +411,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
   border: 0;
   padding: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor);
   perspective: 900px;
   transition: transform .5s var(--ease);
   animation: floaty 5s ease-in-out infinite;
@@ -592,7 +596,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
   box-shadow: inset 0 0 0 1px rgba(160,130,175,.16), 0 20px 40px -26px rgba(150,100,140,.6);
   overflow: hidden;
   touch-action: none;
-  cursor: crosshair;
+  cursor: var(--cursor);
 }
 .paint-wrap canvas{
   position: absolute;
@@ -624,7 +628,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 }
 .paint-wrap:hover .brush{ opacity: 1; }
 .paint-wrap.is-out .brush{ opacity: .25; border-style: dashed; }
-.paint-wrap.is-done{ cursor: default; }
+.paint-wrap.is-done{ cursor: var(--cursor); }
 .paint-wrap.is-done .brush{ opacity: 0; }
 .paint-wrap.is-done canvas{
   filter: drop-shadow(0 10px 22px rgba(220,130,175,.45));
@@ -655,7 +659,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
     #fffdfb;
   box-shadow: inset 0 0 0 1px rgba(160,130,175,.14);
   overflow: hidden;
-  cursor: crosshair;
+  cursor: var(--cursor);
 }
 
 .heart{
@@ -663,7 +667,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
   bottom: -50px;
   width: 46px; height: 46px;
   padding: 0; border: 0; background: none;
-  cursor: pointer;
+  cursor: var(--cursor);
   color: var(--c, var(--rose));
   animation-name: rise;
   animation-timing-function: linear;
@@ -720,7 +724,7 @@ code{ font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
   border: 0;
   padding: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor);
   perspective: 900px;
   border-radius: 18px;
 }
