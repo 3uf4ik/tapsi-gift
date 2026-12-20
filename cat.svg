@@ -37,7 +37,7 @@
     </g>
   </defs>
 
-  <g transform="translate(48 48) scale(1.2) translate(-48 -48)">
+  <g transform="translate(48 48) scale(1.12) translate(-48 -48)">
     <g clip-path="url(#cat)">
       <use href="#catpaint"/>
     </g>

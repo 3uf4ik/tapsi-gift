@@ -30,8 +30,8 @@
   --font: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
   --hand: "Caveat", "Segoe Script", cursive;
 
-  /* кот-курсор: 24 27 - горячая точка на морде */
-  --cursor: url("cursor.png") 24 27, auto;
+  /* кот-курсор: 18 26 - горячая точка на морде */
+  --cursor: url("cursor.png") 18 26, auto;
 
   --ease: cubic-bezier(.2,.8,.25,1);
 }
