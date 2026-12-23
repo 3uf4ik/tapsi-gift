@@ -1,19 +1,25 @@
 /* =========================================================
-   Tapsi__ — открытка-квест
+   Tapsi__ — открытка-квест под звёздами
    ========================================================= */
 
 /* ---------- настройки ---------- */
-// ключ лежит закодированным, чтобы не попадать в поиск и сканеры репозиториев
-const KEY_CODE = atob('REQzRFYtSFdSSEMt' + 'REgySEctMzJZREYt' + 'VlRDQ1o=');
 
 const CONFIG = {
   name: 'Tapsi__',
   realName: 'Лиза',
 
-  // Подарок: ключ активации накидки Aurora для Minecraft.
-  keyCode: KEY_CODE,
-
-  keyNote: 'Кнопка кладёт код в буфер и открывает minecraft.net/redeem. Там вставляешь его в поле и жмёшь Redeem.',
+  // Подарок. Пока заглушка: пусто = на странице нет ни кода, ни кнопки,
+  // только строчка «напиши мне». Когда подарок будет — впиши сюда
+  // code (например 'XXXX-XXXX-XXXX'), url и нужный текст.
+  gift: {
+    code: '',
+    url: '',
+    title: 'Твой подарок',
+    kicker: 'сюрприз',
+    subtitle: 'Спрятан, но не потерян. Он уже ждёт.',
+    note: 'Дойди до этого экрана и напиши мне — отдам лично. Без повода, без срока годности.',
+    button: 'забрать'
+  },
 
   sound: true
 };
@@ -46,7 +52,7 @@ function actx() {
   return audioCtx;
 }
 
-function tone({ freq, dur = 0.16, type = 'sine', vol = 0.05, at = 0, to = null }) {
+function tone({ freq, dur = 0.18, type = 'sine', vol = 0.045, at = 0, to = null }) {
   const c = actx();
   if (!c) return;
   const t0 = c.currentTime + at;
@@ -56,7 +62,7 @@ function tone({ freq, dur = 0.16, type = 'sine', vol = 0.05, at = 0, to = null }
   osc.frequency.setValueAtTime(freq, t0);
   if (to) osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
   gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+  gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   osc.connect(gain).connect(c.destination);
   osc.start(t0);
@@ -64,24 +70,44 @@ function tone({ freq, dur = 0.16, type = 'sine', vol = 0.05, at = 0, to = null }
 }
 
 const sfx = {
-  pop()    { tone({ freq: rand(680, 880), dur: 0.09, type: 'triangle', vol: 0.045, to: rand(900, 1150) }); },
-  flip()   { tone({ freq: 520, dur: 0.07, type: 'sine', vol: 0.03 }); },
-  match()  { tone({ freq: 660, dur: 0.12, vol: 0.04 }); tone({ freq: 990, dur: 0.18, vol: 0.035, at: 0.09 }); },
-  paint()  { tone({ freq: 300, dur: 0.05, type: 'sine', vol: 0.012 }); },
+  star()   { tone({ freq: rand(880, 1180), dur: 0.22, type: 'sine', vol: 0.04, to: rand(1400, 1700) }); },
+  pop()    { tone({ freq: rand(900, 1250), dur: 0.16, type: 'triangle', vol: 0.04, to: rand(1500, 1900) }); },
+  flip()   { tone({ freq: 560, dur: 0.09, type: 'sine', vol: 0.03, to: 700 }); },
+  match()  { tone({ freq: 784, dur: 0.16, vol: 0.04 }); tone({ freq: 1174, dur: 0.24, vol: 0.03, at: 0.1 }); },
   levelUp(){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-              tone({ freq: f, dur: 0.3, type: 'sine', vol: 0.045, at: i * 0.09 })); },
-  final()  { [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-              tone({ freq: f, dur: 0.55, type: 'sine', vol: 0.04, at: i * 0.11 })); }
+              tone({ freq: f, dur: 0.34, type: 'sine', vol: 0.04, at: i * 0.1 })); },
+  final()  { [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+              tone({ freq: f, dur: 0.6, type: 'sine', vol: 0.035, at: i * 0.12 })); }
 };
 
-/* ---------- частицы (курсор + конфетти) ---------- */
+/* ---------- небо: звёзды ---------- */
+(function makeSky() {
+  const box = $('#sky-stars');
+  if (!box) return;
+  const n = window.innerWidth < 620 ? 70 : 120;
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const size = rand(1, 2.6).toFixed(1);
+    const x = rand(0, 100).toFixed(2);
+    const y = rand(0, 100).toFixed(2);
+    const dur = rand(3.5, 8).toFixed(1);
+    const delay = rand(0, 8).toFixed(1);
+    const op = rand(0.35, 0.9).toFixed(2);
+    html += '<span class="star" style="left:' + x + '%;top:' + y + '%;width:' + size +
+            'px;height:' + size + 'px;opacity:' + op + ';animation-duration:' + dur +
+            's;animation-delay:-' + delay + 's"></span>';
+  }
+  box.innerHTML = html;
+})();
+
+/* ---------- частицы: звёздная пыль + искры ---------- */
 const fxCanvas = $('#fx');
 const fxc = fxCanvas.getContext('2d');
 let fxW = 0, fxH = 0, fxDpr = 1;
 let trail = [], confetti = [], fxRaf = null, fxLast = 0;
 
-const CONFETTI_COLORS = ['#f9a8c6', '#c9b6f7', '#a9e8d1', '#ffcda3', '#a9d4ff', '#ffe082'];
-const TRAIL_COLORS = ['#f9a8c6', '#c9b6f7', '#a9e8d1', '#ffcda3', '#a9d4ff'];
+const CONFETTI_COLORS = ['#f7d9a0', '#ffeccd', '#a9c9ff', '#c9b8f7', '#fff6e2', '#8fd2e6'];
+const TRAIL_COLORS = ['#f7d9a0', '#ffeccd', '#a9c9ff', '#c9b8f7'];
 
 function sizeFx() {
   fxDpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -111,10 +137,10 @@ function fxTick(t) {
     const p = trail[i];
     p.x += p.vx * k;
     p.y += p.vy * k;
-    p.vy += 0.012 * k;
-    p.life -= 0.032 * k;
+    p.vy += 0.008 * k;
+    p.life -= 0.028 * k;
     if (p.life <= 0) { trail.splice(i, 1); continue; }
-    fxc.globalAlpha = Math.max(0, p.life) * 0.85;
+    fxc.globalAlpha = Math.max(0, p.life) * 0.8;
     fxc.fillStyle = p.color;
     fxc.beginPath();
     fxc.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
@@ -123,18 +149,20 @@ function fxTick(t) {
 
   for (let i = confetti.length - 1; i >= 0; i--) {
     const p = confetti[i];
-    p.vy += 0.22 * k;
+    p.vy += 0.16 * k;
     p.vx *= 0.995;
     p.x += p.vx * k;
     p.y += p.vy * k;
     p.rot += p.vr * k;
-    p.life -= 0.0065 * k;
+    p.life -= 0.0105 * k;
     if (p.life <= 0) { confetti.splice(i, 1); continue; }
-    fxc.globalAlpha = Math.min(1, p.life * 1.6);
+    fxc.globalAlpha = Math.min(1, p.life * 1.5);
     fxc.save();
     fxc.translate(p.x, p.y);
     fxc.rotate(p.rot);
     fxc.fillStyle = p.color;
+    fxc.shadowColor = p.color;
+    fxc.shadowBlur = 8;
     fxc.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
     fxc.restore();
   }
@@ -151,17 +179,16 @@ function fxTick(t) {
 
 function spawnTrail(x, y) {
   if (reducedMotion) return;
-  for (let i = 0; i < 2; i++) {
-    trail.push({
-      x: x + rand(-4, 4),
-      y: y + rand(-4, 4),
-      vx: rand(-0.6, 0.6),
-      vy: rand(-0.4, 0.8),
-      size: rand(1.8, 4),
-      life: 1,
-      color: TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)]
-    });
-  }
+  if (trail.length > 220) return;
+  trail.push({
+    x: x + rand(-4, 4),
+    y: y + rand(-4, 4),
+    vx: rand(-0.5, 0.5),
+    vy: rand(-0.2, 0.9),
+    size: rand(1.4, 3.2),
+    life: 1,
+    color: TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)]
+  });
   ensureLoop();
 }
 
@@ -169,15 +196,15 @@ function burst(x, y, n = 70) {
   if (reducedMotion) return;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
-    const sp = rand(1.5, 8);
+    const sp = rand(1.4, 7.5);
     confetti.push({
       x, y,
       vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp - 2.4,
-      w: rand(4, 9),
-      h: rand(6, 12),
+      vy: Math.sin(a) * sp - 2.2,
+      w: rand(3, 8),
+      h: rand(5, 11),
       rot: rand(0, 6.28),
-      vr: rand(-0.25, 0.25),
+      vr: rand(-0.24, 0.24),
       life: 1,
       color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]
     });
@@ -223,15 +250,14 @@ function showScreen(name) {
   window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 }
 
-/* ---------- переключение уровней ---------- */
 function startLevel(n) {
   state.level = n;
   $$('.level').forEach((l) => l.classList.toggle('is-active', l.id === 'level-' + n));
   updateHud();
 
-  if (n === 1) paint.start();
-  if (n === 2) likes.start();
-  if (n === 3) memory.start();
+  if (n === 1) constellation.start();
+  if (n === 2) starfall.start();
+  if (n === 3) jigsaw.start();
 }
 
 function onLevelComplete(n) {
@@ -250,9 +276,9 @@ const rewardText = $('#reward-text');
 const rewardNext = $('#reward-next');
 
 const REWARDS = {
-  1: { frag: '◔', title: 'Сердце заполнено', text: 'Кольцо ключа у тебя. Осталось два куска.' },
-  2: { frag: '♥', title: 'Пятнадцать из пятнадцати', text: 'Стержень на месте. Последний кусок остался.' },
-  3: { frag: '✦', title: 'Все пары сошлись', text: 'Бородка. Ключ собран, письмо дальше.' }
+  1: { title: 'Созвездие сошлось', text: 'Первая часть ключа у тебя. Осталось две.' },
+  2: { title: 'Пятнадцать из пятнадцати', text: 'Стержень ключа на месте. Ещё один кусочек.' },
+  3: { title: 'Картинка собрана', text: 'Бородка. Ключ собран — письмо дальше.' }
 };
 
 let rewardAdvance = null;
@@ -267,13 +293,12 @@ function showReward(n) {
   document.body.classList.add('is-locked');
   requestAnimationFrame(() => reward.classList.add('is-open'));
 
-  // перезапуск анимации появления
   rewardFrag.style.animation = 'none';
   void rewardFrag.offsetWidth;
   rewardFrag.style.animation = '';
 
   const rect = rewardFrag.getBoundingClientRect();
-  burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
+  burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
 
   rewardAdvance = n;
 }
@@ -296,293 +321,130 @@ rewardNext.addEventListener('click', () => {
 });
 
 /* =========================================================
-   УРОВЕНЬ 1 — заполни сердце
+   УРОВЕНЬ 1 — созвездие
    ========================================================= */
-const HEART_D = 'M50 32 C50 10 78 4 92 20 C105 35 97 58 84 72 C71 86 57 95 50 99 C43 95 29 86 16 72 C3 58 -5 35 8 20 C22 4 50 10 50 32 Z';
+const constellation = (() => {
+  const board = $('#skyboard');
+  const field = $('#const-field');
+  const svg = $('#const-lines');
+  const fillEl = $('#const-fill');
+  const numEl = $('#const-num');
 
-const paint = (() => {
-  const wrap = $('#paint-wrap');
-  const canvas = $('#paint-canvas');
-  const ctx = canvas.getContext('2d');
-  const brushEl = $('#brush');
-  const fillEl = $('#paint-fill');
-  const pctEl = $('#paint-pct');
+  const TOTAL = 12;
 
-  const G = 120;              // сетка для замера заполнения
-  const GOAL = 0.72;          // сколько нужно закрасить
-  const BRUSH = 0.16;         // радиус кисти в долях от размера
-
-  const mask = document.createElement('canvas');   // слой мазков
-  const mctx = mask.getContext('2d');
-
-  const small = document.createElement('canvas');
-  small.width = small.height = G;
-  const sctx = small.getContext('2d');
-
-  const sample = document.createElement('canvas');
-  sample.width = sample.height = G;
-  const smp = sample.getContext('2d');
-
-  let S = 0, dpr = 1, heart = null, grad = null, radius = 40;
-  let drawing = false, lastPt = null;
-  let complete = false, cover = 0, dirty = true;
-  let raf = 0, lastCheck = 0;
-  let pts = [];
-
-  function heartPath(size) {
-    const k = size / 118;
-    const p = new Path2D();
-    p.addPath(new Path2D(HEART_D), new DOMMatrix([k, 0, 0, k, size / 2 - 50 * k, size / 2 - 50 * k]));
-    return p;
+  const POINTS = [];
+  for (let i = 0; i < TOTAL; i++) {
+    const t = (Math.PI * 2 * i) / TOTAL + Math.PI / 12;
+    POINTS.push({
+      x: 50 + 32 * Math.cos(t),
+      y: 50 + 24 * Math.sin(t) * Math.cos(t)
+    });
   }
 
-  function buildSamples() {
-    smp.setTransform(1, 0, 0, 1, 0, 0);
-    smp.clearRect(0, 0, G, G);
-    smp.fillStyle = '#fff';
-    smp.fill(heartPath(G));
-    const d = smp.getImageData(0, 0, G, G).data;
-    pts = [];
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] > 140) pts.push(i);
+  let next = 0;
+  let active = false;
+  let complete = false;
+  let stars = [];
+  let lines = [];
+
+  function build() {
+    field.innerHTML = '';
+    svg.innerHTML = '';
+    stars = [];
+    lines = [];
+
+    for (let i = 0; i < TOTAL; i++) {
+      const p = POINTS[i];
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      const to = POINTS[(i + 1) % TOTAL];
+      line.setAttribute('x1', p.x);
+      line.setAttribute('y1', p.y);
+      line.setAttribute('x2', to.x);
+      line.setAttribute('y2', to.y);
+      line.setAttribute('vector-effect', 'non-scaling-stroke');
+      line.setAttribute('class', 'const-line');
+      svg.appendChild(line);
+      lines.push(line);
+    }
+
+    for (let i = 0; i < TOTAL; i++) {
+      const p = POINTS[i];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'const-star';
+      b.dataset.i = String(i);
+      b.style.left = p.x + '%';
+      b.style.top = p.y + '%';
+      b.setAttribute('aria-label', 'звезда ' + (i + 1));
+      b.innerHTML = '<i class="core"></i>';
+      b.addEventListener('click', () => tap(i, b));
+      field.appendChild(b);
+      stars.push(b);
     }
   }
 
-  function makeGradient() {
-    const g = ctx.createLinearGradient(S * 0.08, S * 0.1, S * 0.95, S * 0.92);
-    g.addColorStop(0, '#f7a6c4');
-    g.addColorStop(0.34, '#cba4ef');
-    g.addColorStop(0.64, '#f2b39b');
-    g.addColorStop(1, '#f8cf90');
-    return g;
+  function paint() {
+    stars.forEach((el, i) => {
+      el.classList.toggle('is-lit', i < next);
+      el.classList.toggle('is-next', active && !complete && i === next);
+    });
+    lines.forEach((el, i) => el.classList.toggle('is-on', i < next - 1 || (complete && i === TOTAL - 1)));
+
+    fillEl.style.width = (next / TOTAL) * 100 + '%';
+    numEl.textContent = next + ' / ' + TOTAL;
   }
 
-  function render() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clip(heart);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, S, S);
-    ctx.globalCompositeOperation = 'destination-in';
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(mask, 0, 0);
-    ctx.restore();
-  }
+  function tap(i, el) {
+    if (!active || complete) return;
 
-  function renderFull() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clip(heart);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, S, S);
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
-    ctx.beginPath();
-    ctx.ellipse(S * 0.35, S * 0.33, S * 0.1, S * 0.06, -0.55, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function stamp(x, y, r) {
-    mctx.fillStyle = '#fff';
-    mctx.beginPath();
-    mctx.arc(x, y, r, 0, Math.PI * 2);
-    mctx.fill();
-  }
-
-  function stroke(a, b) {
-    const r = radius;
-    const dist = Math.hypot(b.x - a.x, b.y - a.y);
-    const steps = Math.max(1, Math.ceil(dist / (r * 0.28)));
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
-      stamp(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, r);
-    }
-    dirty = true;
-  }
-
-  function resize() {
-    const w = wrap.getBoundingClientRect().width || 360;
-    const px = Math.round(w * (dpr = Math.min(window.devicePixelRatio || 1, 2)));
-    S = Math.round(w);
-
-    const had = mask.width > 0;
-    const tmp = document.createElement('canvas');
-    if (had) {
-      tmp.width = mask.width;
-      tmp.height = mask.height;
-      tmp.getContext('2d').drawImage(mask, 0, 0);
+    if (i !== next) {
+      el.classList.remove('is-wrong');
+      void el.offsetWidth;
+      el.classList.add('is-wrong');
+      tone({ freq: 220, dur: 0.12, type: 'sine', vol: 0.025, to: 180 });
+      return;
     }
 
-    canvas.width = px;
-    canvas.height = px;
-    mask.width = px;
-    mask.height = px;
+    next++;
+    sfx.star();
+    paint();
 
-    if (had) {
-      mctx.setTransform(1, 0, 0, 1, 0, 0);
-      mctx.drawImage(tmp, 0, 0, px, px);
-    }
+    const r = el.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 8);
 
-    heart = heartPath(S);
-    grad = makeGradient();
-    radius = Math.max(26, S * BRUSH);
-    brushEl.style.width = brushEl.style.height = radius * 2 + 'px';
-
-    dirty = true;
-  }
-
-  function pointOf(e) {
-    const r = canvas.getBoundingClientRect();
-    return {
-      x: (e.clientX - r.left) * (S / r.width),
-      y: (e.clientY - r.top) * (S / r.height)
-    };
-  }
-
-  function inside(p) {
-    return ctx.isPointInPath(heart, p.x * dpr, p.y * dpr);
-  }
-
-  function down(e) {
-    if (complete) return;
-    const p = pointOf(e);
-    if (!inside(p)) return;
-    drawing = true;
-    lastPt = p;
-    mctx.save();
-    mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    stamp(p.x, p.y, radius);
-    mctx.restore();
-    dirty = true;
-    if (canvas.setPointerCapture) {
-      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-    }
-    e.preventDefault();
-  }
-
-  function move(e) {
-    const r = canvas.getBoundingClientRect();
-    brushEl.style.left = (e.clientX - r.left) + 'px';
-    brushEl.style.top = (e.clientY - r.top) + 'px';
-
-    if (complete) return;
-    const p = pointOf(e);
-    wrap.classList.toggle('is-out', !inside(p));
-
-    if (!drawing) return;
-    // не даём рисовать за контуром: просто ограничиваем точку
-    if (lastPt) {
-      mctx.save();
-      mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stroke(lastPt, p);
-      mctx.restore();
-    }
-    lastPt = p;
-  }
-
-  function up() {
-    drawing = false;
-    lastPt = null;
-  }
-
-  function loop(t) {
-    if (complete) { raf = 0; return; }
-    raf = requestAnimationFrame(loop);
-
-    if (dirty) {
-      render();
-      dirty = false;
-    }
-    if (t - lastCheck < 140) return;
-    lastCheck = t;
-
-    sctx.setTransform(1, 0, 0, 1, 0, 0);
-    sctx.clearRect(0, 0, G, G);
-    sctx.drawImage(canvas, 0, 0, G, G);
-    const d = sctx.getImageData(0, 0, G, G).data;
-
-    let hit = 0;
-    for (let i = 0; i < pts.length; i++) {
-      if (d[pts[i] + 3] > 60) hit++;
-    }
-    cover = hit / pts.length;
-
-    const shown = Math.min(100, Math.round((cover / GOAL) * 100));
-    fillEl.style.width = shown + '%';
-    pctEl.textContent = shown + '%';
-
-    if (cover >= GOAL) finish();
+    if (next >= TOTAL) finish();
   }
 
   function finish() {
-    if (complete) return;
     complete = true;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-    up();
-    fillEl.style.width = '100%';
-    pctEl.textContent = '100%';
-    renderFull();
-    wrap.classList.add('is-done');
-    wrap.classList.remove('is-out');
+    board.classList.add('is-done');
+    burst(window.innerWidth / 2, window.innerHeight * 0.46, 26);
 
-    const r = wrap.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 50);
-    pixelFx.burst(r.left + r.width / 2, r.top + r.height * 0.42, 18);
-
-    window.setTimeout(() => onLevelComplete(1), 800);
+    setTimeout(() => onLevelComplete(1), 900);
   }
 
   function start() {
+    next = 0;
+    active = true;
     complete = false;
-    cover = 0;
-    drawing = false;
-    lastPt = null;
-    dirty = true;
-    wrap.classList.remove('is-done', 'is-out');
-    fillEl.style.width = '0%';
-    pctEl.textContent = '0%';
-
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    resize();
-    mctx.setTransform(1, 0, 0, 1, 0, 0);
-    mctx.clearRect(0, 0, mask.width, mask.height);
-    buildSamples();
-    if (!raf) raf = requestAnimationFrame(loop);
+    board.classList.remove('is-done');
+    build();
+    paint();
   }
-
-  canvas.addEventListener('pointerdown', down);
-  canvas.addEventListener('pointermove', move);
-  canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('pointerleave', () => { wrap.classList.remove('is-out'); });
-  window.addEventListener('pointerup', up);
-
-  let rt = null;
-  window.addEventListener('resize', () => {
-    if (complete || !state.started) return;
-    clearTimeout(rt);
-    rt = setTimeout(() => { resize(); dirty = true; }, 180);
-  });
 
   return { start };
 })();
 
-
 /* =========================================================
-   УРОВЕНЬ 2 — поймай лайки
+   УРОВЕНЬ 2 — звёздопад
    ========================================================= */
-const likes = (() => {
-  const field = $('#likes-field');
-  const fillEl = $('#likes-fill');
-  const numEl = $('#likes-num');
+const starfall = (() => {
+  const field = $('#stars-field');
+  const fillEl = $('#stars-fill');
+  const numEl = $('#stars-num');
   const NEED = 15;
-  const COLORS = ['#f79ec0', '#b79bf5', '#8fd9c4', '#ffc088', '#8fc2ff', '#f5a3a3'];
+  const COLORS = ['#ffe6b0', '#cfe2ff', '#c9b8f7', '#f7c9a6', '#a9e4ff', '#ffd0e2'];
 
   let count = 0;
   let timer = null;
@@ -593,18 +455,24 @@ const likes = (() => {
     numEl.textContent = count + ' / ' + NEED;
   }
 
-  function pop(el) {
-    if (!active || el.classList.contains('is-popped')) return;
-    el.classList.add('is-popped');
-    el.style.animation = 'pop .38s cubic-bezier(.2,.8,.25,1) forwards';
-    el.style.pointerEvents = 'none';
+  function catchStar(el) {
+    if (!active || el.classList.contains('is-caught')) return;
+
+    const fr = field.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+
+    // фиксируем звезду там, где её поймали, чтобы не прыгала
+    el.style.animation = '';
+    el.style.left = (er.left - fr.left) + 'px';
+    el.style.top = (er.top - fr.top) + 'px';
+    el.style.width = er.width + 'px';
+    el.style.height = er.height + 'px';
+    el.classList.add('is-caught');
 
     count++;
     update();
     sfx.pop();
 
-    const fr = field.getBoundingClientRect();
-    const er = el.getBoundingClientRect();
     const plus = document.createElement('span');
     plus.className = 'plus';
     plus.textContent = '+1';
@@ -613,7 +481,9 @@ const likes = (() => {
     field.appendChild(plus);
     setTimeout(() => plus.remove(), 800);
 
-    el.addEventListener('animationend', () => el.remove(), { once: true });
+    burst(er.left + er.width / 2, er.top + er.height / 2, 6);
+
+    setTimeout(() => el.remove(), 420);
 
     if (count >= NEED) finish();
   }
@@ -622,20 +492,21 @@ const likes = (() => {
     if (!active) return;
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = 'heart';
-    el.setAttribute('aria-label', 'лайк');
-    el.style.left = rand(4, 82) + '%';
-    el.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
-    el.style.animationDuration = rand(4.2, 6) + 's';
+    el.className = 'fall-star';
+    el.setAttribute('aria-label', 'звезда');
 
-    const size = Math.round(rand(38, 54));
+    const size = Math.round(rand(34, 52));
+    el.style.left = rand(2, 84) + '%';
     el.style.width = size + 'px';
     el.style.height = size + 'px';
+    el.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
+    el.style.setProperty('--dx', Math.round(rand(-60, 60)) + 'px');
+    el.style.animationDuration = rand(3.6, 5.6).toFixed(2) + 's';
 
-    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg>';
-    el.addEventListener('click', () => pop(el));
+    el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>';
+    el.addEventListener('click', () => catchStar(el));
     el.addEventListener('animationend', (ev) => {
-      if (ev.animationName === 'rise') el.remove();
+      if (ev.animationName === 'fall') el.remove();
     });
 
     field.appendChild(el);
@@ -646,11 +517,11 @@ const likes = (() => {
     clearInterval(timer);
     timer = null;
     const r = field.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height * 0.4, 50);
+    burst(r.left + r.width / 2, r.top + r.height * 0.4, 30);
     setTimeout(() => {
       field.innerHTML = '';
       onLevelComplete(2);
-    }, 700);
+    }, 720);
   }
 
   function start() {
@@ -658,226 +529,136 @@ const likes = (() => {
     count = 0;
     active = true;
     update();
-    for (let i = 0; i < 3; i++) setTimeout(spawn, i * 220);
+    for (let i = 0; i < 3; i++) setTimeout(spawn, i * 240);
     clearInterval(timer);
-    timer = setInterval(spawn, 470);
+    timer = setInterval(spawn, 460);
   }
 
   return { start };
 })();
 
 /* =========================================================
-   УРОВЕНЬ 3 — найди пары
+   УРОВЕНЬ 3 — собери картинку
    ========================================================= */
-const memory = (() => {
-  const grid = $('#memory');
-  const fillEl = $('#memory-fill');
-  const numEl = $('#memory-num');
+const jigsaw = (() => {
+  const puzzle = $('#puzzle');
+  const grid = $('#puzzle-grid');
+  const fillEl = $('#puzzle-fill');
+  const numEl = $('#puzzle-num');
 
-  const ICONS = [
-    { key: 'paw',     icon: 'i-paw',     color: '#e08bb4' },
-    { key: 'star',    icon: 'i-star',    color: '#e9a94f' },
-    { key: 'heart',   icon: 'i-heart',   color: '#ef7ba6' },
-    { key: 'sparkle', icon: 'i-sparkle', color: '#a98cf2' },
-    { key: 'cloud',   icon: 'i-cloud',   color: '#7cb6e8' },
-    { key: 'brush',   icon: 'i-brush',   color: '#4fbf9c' }
-  ];
+  const N = 3;
+  const TOTAL = N * N;
 
-  let first = null;
-  let lock = false;
-  let matched = 0;
+  let pieces = [];
+  let selected = null;
   let active = false;
+  let done = false;
+
+  function bgPos(piece) {
+    const col = piece % N;
+    const row = Math.floor(piece / N);
+    return [col * 50, row * 50];
+  }
+
+  function apply(pieceEl, piece) {
+    pieceEl.dataset.piece = String(piece);
+    const [x, y] = bgPos(piece);
+    pieceEl.style.backgroundPosition = x + '% ' + y + '%';
+  }
+
+  function correctCount() {
+    return pieces.filter((el, i) => Number(el.dataset.piece) === i).length;
+  }
 
   function update() {
-    fillEl.style.width = (matched / ICONS.length) * 100 + '%';
-    numEl.textContent = matched + ' / ' + ICONS.length;
+    const n = correctCount();
+    fillEl.style.width = (n / TOTAL) * 100 + '%';
+    numEl.textContent = n + ' / ' + TOTAL;
   }
 
-  function makeCard(item) {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'mem-card';
-    card.dataset.key = item.key;
-    card.setAttribute('aria-label', 'карточка');
-    card.innerHTML =
-      '<span class="mem-inner">' +
-        '<span class="mem-face mem-cover"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-paw"></use></svg></span>' +
-        '<span class="mem-face mem-icon" style="--c:' + item.color + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#' + item.icon + '"></use></svg></span>' +
-      '</span>';
-    card.addEventListener('click', () => flip(card));
-    return card;
+  function clearSelection() {
+    if (selected) selected.classList.remove('is-selected');
+    selected = null;
   }
 
-  function flip(card) {
-    if (!active || lock) return;
-    if (card.classList.contains('is-flipped')) return;
+  function tap(el) {
+    if (!active || done) return;
 
-    card.classList.add('is-flipped');
-    sfx.flip();
-
-    if (!first) {
-      first = card;
+    if (!selected) {
+      selected = el;
+      el.classList.add('is-selected');
+      sfx.flip();
       return;
     }
 
-    const a = first;
-    const b = card;
-    first = null;
+    if (selected === el) {
+      clearSelection();
+      return;
+    }
 
-    if (a.dataset.key === b.dataset.key) {
-      lock = true;
-      setTimeout(() => {
-        a.classList.add('is-matched');
-        b.classList.add('is-matched');
-        a.disabled = true;
-        b.disabled = true;
-        matched++;
-        update();
-        sfx.match();
-        lock = false;
+    const a = selected;
+    const b = el;
+    const pa = a.dataset.piece;
+    const pb = b.dataset.piece;
 
-        if (matched === ICONS.length) finish();
-      }, 380);
-    } else {
-      lock = true;
-      setTimeout(() => {
-        a.classList.remove('is-flipped');
-        b.classList.remove('is-flipped');
-        lock = false;
-      }, 850);
+    apply(a, Number(pb));
+    apply(b, Number(pa));
+
+    a.classList.add('is-hint');
+    b.classList.add('is-hint');
+    setTimeout(() => { a.classList.remove('is-hint'); b.classList.remove('is-hint'); }, 520);
+
+    sfx.match();
+    clearSelection();
+    update();
+
+    if (correctCount() === TOTAL) finish();
+  }
+
+  function build() {
+    grid.innerHTML = '';
+    pieces = [];
+    selected = null;
+    done = false;
+    puzzle.classList.remove('is-done');
+
+    let deck = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    while (deck.filter((v, i) => v === i).length > 2) deck = shuffle(deck);
+
+    for (let i = 0; i < TOTAL; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'piece';
+      b.setAttribute('aria-label', 'кусочек ' + (i + 1));
+      apply(b, deck[i]);
+      b.addEventListener('click', () => tap(b));
+      grid.appendChild(b);
+      pieces.push(b);
     }
   }
 
   function finish() {
+    done = true;
     active = false;
+    puzzle.classList.add('is-done');
     const r = grid.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 60);
-    setTimeout(() => onLevelComplete(3), 700);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 36);
+    setTimeout(() => onLevelComplete(3), 950);
   }
 
   function start() {
-    grid.innerHTML = '';
-    first = null;
-    lock = false;
-    matched = 0;
     active = true;
+    build();
     update();
-
-    const deck = shuffle(ICONS.concat(ICONS));
-    deck.forEach((item) => grid.appendChild(makeCard(item)));
   }
 
   return { start };
-})();
-
-/* =========================================================
-   ПИКСЕЛЬНЫЙ САЛЮТ
-   ========================================================= */
-const pixelFx = (() => {
-  const canvas = $('#pixel-fx');
-  if (!canvas) return { start() {}, stop() {}, burst() {} };
-  const ctx = canvas.getContext('2d');
-  const COLORS = ['#8fd8ea', '#7fa6e6', '#b49ae0', '#eaa6c2', '#f2c3a6', '#cdc78c', '#a8d49f', '#ffffff'];
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let w = 0, h = 0, raf = 0, last = 0, next = 0, running = false;
-  const parts = [];
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.imageSmoothingEnabled = false;
-  }
-
-  function burst(x, y, count) {
-    if (reduce) return;
-    const n = count || 18;
-    for (let i = 0; i < n; i++) {
-      const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
-      const sp = 2.1 + Math.random() * 2.6;
-      parts.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 1,
-        life: 1,
-        decay: 0.0085 + Math.random() * 0.006,
-        size: Math.random() < 0.5 ? 3 : 4,
-        color: COLORS[(Math.random() * COLORS.length) | 0]
-      });
-    }
-  }
-
-  function tick(now) {
-    const dt = Math.min(2.2, (now - last) / 16.67) || 1;
-    last = now;
-
-    ctx.clearRect(0, 0, w, h);
-
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const p = parts[i];
-      p.vy += 0.05 * dt;
-      p.vx *= 0.986;
-      p.vy *= 0.986;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.life -= p.decay * dt;
-      if (p.life <= 0) { parts.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.min(1, p.life * 2.2);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
-    }
-    ctx.globalAlpha = 1;
-
-    if (running && now > next && parts.length < 240) {
-      next = now + 1500 + Math.random() * 1600;
-      burst(
-        w * (0.1 + Math.random() * 0.8),
-        h * (0.12 + Math.random() * 0.32),
-        10 + ((Math.random() * 8) | 0)
-      );
-    }
-
-    if (parts.length || running) {
-      raf = requestAnimationFrame(tick);
-    } else {
-      raf = 0;
-      ctx.clearRect(0, 0, w, h);
-    }
-  }
-
-  function start() {
-    if (reduce) return;
-    resize();
-    running = true;
-    next = performance.now() + 500;
-    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-  }
-
-  function stop() {
-    running = false;
-    parts.length = 0;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-    ctx.clearRect(0, 0, w, h);
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-
-  return { start, stop, burst };
 })();
 
 /* =========================================================
    ФИНАЛ
    ========================================================= */
 const finalKey = $('#final-key');
-const keyCodeEl = $('#key-code');
-const keyNoteEl = $('#key-note');
-const redeemEl = $('#redeem');
 
 function goFinal() {
   showScreen('final');
@@ -885,74 +666,86 @@ function goFinal() {
   railFill.style.width = (steps / 3) * 100 + '%';
   updateHud();
 
-  keyCodeEl.textContent = CONFIG.keyCode;
-  keyNoteEl.textContent = CONFIG.keyNote;
-
   setTimeout(() => {
     sfx.final();
     finalKey.classList.add('is-on');
     const r = finalKey.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 90);
-    pixelFx.start();
-    pixelFx.burst(window.innerWidth * 0.2, window.innerHeight * 0.22, 22);
-    pixelFx.burst(window.innerWidth * 0.8, window.innerHeight * 0.18, 22);
-    setTimeout(() => {
-      burst(window.innerWidth * 0.15, window.innerHeight * 0.35, 45);
-      burst(window.innerWidth * 0.85, window.innerHeight * 0.3, 45);
-    }, 350);
-  }, 450);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 46);
+    burst(window.innerWidth * 0.16, window.innerHeight * 0.3, 22);
+    burst(window.innerWidth * 0.84, window.innerHeight * 0.26, 22);
+  }, 500);
 }
 
-/* код кладём в буфер, и только потом уходим на страницу активации */
-function copyNow(text) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.setAttribute('readonly', '');
-  ta.style.position = 'fixed';
-  ta.style.top = '-1000px';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch (_) {}
-  ta.remove();
-  return ok;
-}
+/* ---------- подарок ---------- */
+(function setupGift() {
+  const g = CONFIG.gift;
+  $('#gift-title').textContent = g.title;
+  $('#gift-kicker').textContent = g.kicker;
+  $('#gift-sub').textContent = g.subtitle;
 
-redeemEl.addEventListener('click', (e) => {
-  e.preventDefault();
-  if (redeemEl.dataset.busy) return;
-  redeemEl.dataset.busy = '1';
+  const row = $('#gift-code-row');
+  const codeEl = $('#gift-code');
+  const cta = $('#redeem');
+  const note = $('#gift-note');
 
-  const url = redeemEl.getAttribute('href');
-  const text = CONFIG.keyCode;
-  const tab = window.open('', '_blank');   // открываем сразу, в рамках жеста
-
-  const hint = () => {
-    keyNoteEl.textContent = 'Код скопирован. Вставь его на странице и нажми Redeem.';
-    setTimeout(() => { keyNoteEl.textContent = CONFIG.keyNote; }, 8000);
-  };
-
-  const go = () => {
-    if (tab && !tab.closed) {
-      try { tab.location.replace(url); } catch (_) { window.location.href = url; }
-    } else {
-      window.location.href = url;
-    }
-    const r = redeemEl.getBoundingClientRect();
-    pixelFx.burst(r.left + r.width / 2, r.top - 4, 16);
-    hint();
-    setTimeout(() => { delete redeemEl.dataset.busy; }, 900);
-  };
-
-  copyNow(text);
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(go, go);
+  if (g.code) {
+    row.hidden = false;
+    codeEl.textContent = g.code;
   } else {
-    go();
+    row.hidden = true;
   }
-});
+
+  if (g.code && g.url) {
+    cta.hidden = false;
+    cta.href = g.url;
+    cta.textContent = g.button || 'забрать';
+  } else {
+    cta.hidden = true;
+  }
+
+  note.textContent = g.note;
+
+  function copyNow(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+  }
+
+  cta.addEventListener('click', (e) => {
+    if (!g.code || !g.url) return;
+    e.preventDefault();
+    if (cta.dataset.busy) return;
+    cta.dataset.busy = '1';
+
+    const tab = window.open('', '_blank');
+    const go = () => {
+      if (tab && !tab.closed) {
+        try { tab.location.replace(g.url); } catch (_) { window.location.href = g.url; }
+      } else {
+        window.location.href = g.url;
+      }
+      const r = cta.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top, 14);
+      note.textContent = 'Код скопирован. Вставь его на странице и жми «забрать».';
+      setTimeout(() => { note.textContent = g.note; }, 8000);
+      setTimeout(() => { delete cta.dataset.busy; }, 900);
+    };
+
+    copyNow(g.code);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(g.code).then(go, go);
+    } else {
+      go();
+    }
+  });
+})();
 
 /* ---------- рестарт ---------- */
 function resetAll() {
@@ -960,7 +753,6 @@ function resetAll() {
   state.level = 1;
   state.started = false;
   finalKey.classList.remove('is-on');
-  pixelFx.stop();
   hud.classList.remove('is-visible');
   reward.hidden = true;
   reward.classList.remove('is-open');
@@ -983,14 +775,13 @@ envelope.addEventListener('click', () => {
   envelope.disabled = true;
   envelope.classList.add('is-open');
 
-  // разблокируем звук на первом жесте
   if (!muted) actx();
   startMusic();
 
   setTimeout(() => {
-    tone({ freq: 880, dur: 0.2, vol: 0.04 });
-    tone({ freq: 1174, dur: 0.3, vol: 0.03, at: 0.1 });
-    burst(window.innerWidth / 2, window.innerHeight / 2, 55);
+    tone({ freq: 880, dur: 0.24, vol: 0.04 });
+    tone({ freq: 1318.5, dur: 0.4, vol: 0.028, at: 0.12 });
+    burst(window.innerWidth / 2, window.innerHeight / 2, 28);
   }, 220);
 
   setTimeout(() => {
@@ -998,7 +789,7 @@ envelope.addEventListener('click', () => {
     hud.classList.add('is-visible');
     showScreen('levels');
     startLevel(1);
-  }, 780);
+  }, 800);
 });
 
 /* ---------- звук: переключатель ---------- */
@@ -1062,6 +853,4 @@ musicBtn.addEventListener('click', () => {
 });
 
 /* ---------- инициализация ---------- */
-keyCodeEl.textContent = CONFIG.keyCode;
-keyNoteEl.textContent = CONFIG.keyNote;
 updateHud();
