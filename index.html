@@ -115,7 +115,6 @@
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.4l2.9 6.2 6.7.8-4.9 4.6 1.3 6.6-6-3.3-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2c.8 5.2 3 7.4 8.2 8.2-5.2.8-7.4 3-8.2 8.2-.8-5.2-3-7.4-8.2-8.2C9 9.4 11.2 7.2 12 2z"/></symbol>
-  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3.8 9.4h16.4v10.4a1.2 1.2 0 01-1.2 1.2H5a1.2 1.2 0 01-1.2-1.2z"/><path d="M2.6 6.4h18.8v3H2.6z"/><path d="M12 6.4v14.6"/><path d="M12 6.4C10.4 3.2 5.4 2.6 4.8 4.7c-.6 1.9 2.6 2 7.2 1.7z"/><path d="M12 6.4c1.6-3.2 6.6-3.8 7.2-1.7.6 1.9-2.6 2-7.2 1.7z"/></symbol>
   <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 7l16 10M20 7L4 17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M12 2l-2.2 2.4M12 2l2.2 2.4M12 22l-2.2-2.4M12 22l2.2-2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -127,7 +126,7 @@
       <li class="step" data-step="1"><span class="step-label">созвездие</span></li>
       <li class="step" data-step="2"><span class="step-label">звёзды</span></li>
       <li class="step" data-step="3"><span class="step-label">картинка</span></li>
-      <li class="step step-key" data-step="0"><span class="step-label">ключ</span></li>
+      <li class="step" data-step="0"><span class="step-label">письмо</span></li>
     </ol>
     <div class="rail"><i id="rail-fill"></i></div>
   </header>
@@ -151,7 +150,7 @@
       </button>
 
       <p class="hint">нажми на конверт</p>
-      <p class="hero-note">три уровня · ключ · подарок</p>
+      <p class="hero-note">три уровня · письмо</p>
     </div>
   </section>
 
@@ -212,7 +211,7 @@
   <!-- ЭКРАН 3: письмо -->
   <section class="scene scene-final" id="screen-final">
     <div class="final">
-      <p class="eyebrow-hand">ключ собрался</p>
+      <p class="eyebrow-hand">три звезды горят</p>
       <h1 class="hand-big final-title">спасибо, Лиза</h1>
 
       <div class="letter">
@@ -222,47 +221,18 @@
         <p>Я не буду говорить «да ладно, ерунда» и не буду спешить с выводами. Я готов разобрать с тобой по кусочкам всё, что внутри тебя: страшное, запутанное, то, что кажется глупым. Разложим, назовём, подумаем, что с этим делать. А если понадобится помощь больше, чем я могу дать, - я помогу её найти. Это не нужно нести одной.</p>
       </div>
 
-      <figure class="art-reveal">
-        <img src="art.jpg" alt="Арт: двое в зимней одежде обнимаются, рядом написано «с новым годом!»" width="1400" height="1185" loading="lazy">
-        <figcaption>твой арт. я до сих пор улыбаюсь, когда на него смотрю</figcaption>
-      </figure>
+      <div class="art-row">
+        <figure class="art-reveal">
+          <img src="art.jpg" alt="Арт: двое в зимней одежде обнимаются, рядом написано «с новым годом!»" width="1400" height="1185" loading="lazy">
+          <figcaption>твой арт. я до сих пор улыбаюсь, когда на него смотрю</figcaption>
+        </figure>
+        <figure class="art-reveal">
+          <img src="art-2.jpg" alt="Арт: двое персонажей нарисованы рядом крупным планом" width="1400" height="1185" loading="lazy">
+          <figcaption>и этот. тут мы такие, какие есть</figcaption>
+        </figure>
+      </div>
 
       <p class="letter-sign">Ты классная. И тебе можно мне доверять.</p>
-
-      <div class="divider" aria-hidden="true">
-        <svg viewBox="0 0 400 12" preserveAspectRatio="none">
-          <path d="M0 6c25-8 50-8 75 0s50 8 75 0 50-8 75 0 50 8 75 0 50-8 75 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <div class="key-block">
-        <svg class="key" id="final-key" viewBox="0 0 210 96" aria-hidden="true">
-          <g class="key-part" id="kp-ring">
-            <circle cx="34" cy="48" r="22" fill="none" stroke="currentColor" stroke-width="8"/>
-            <g transform="translate(34 48) scale(.6) translate(-12 -12)" fill="currentColor">
-              <path d="M12 2.4l2.9 6.2 6.7.8-4.9 4.6 1.3 6.6-6-3.3-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z"/>
-            </g>
-          </g>
-          <g class="key-part" id="kp-shaft">
-            <rect x="58" y="42" width="116" height="12" rx="6" fill="currentColor"/>
-          </g>
-          <g class="key-part" id="kp-teeth">
-            <rect x="126" y="54" width="12" height="24" rx="4" fill="currentColor"/>
-            <rect x="148" y="54" width="12" height="17" rx="4" fill="currentColor"/>
-          </g>
-        </svg>
-        <p class="key-title">ключ собран</p>
-        <p class="key-sub">и он открывает вот это</p>
-      </div>
-
-      <div class="gift">
-        <p class="gift-kicker" id="gift-kicker">подарок</p>
-        <h3 class="gift-title" id="gift-title">Твой подарок</h3>
-        <p class="gift-sub" id="gift-sub">Спрятан, но не потерян. Он уже ждёт.</p>
-        <code class="gift-code" id="gift-code" hidden>•••••</code>
-        <a class="gift-cta" id="redeem" href="#" hidden>забрать</a>
-        <p class="gift-note" id="gift-note">Дойди до этого экрана и напиши мне — отдам лично. Без повода, без срока годности.</p>
-      </div>
 
       <div class="final-actions">
         <button class="btn btn-ghost" id="replay" type="button">пройти заново</button>
@@ -276,19 +246,15 @@
 <div class="reward" id="reward" hidden>
   <div class="reward-card">
     <div class="frag" id="reward-frag" aria-hidden="true">
-      <svg class="frag-key" viewBox="0 0 210 96">
-        <g class="fp" data-part="1">
-          <circle cx="34" cy="48" r="22" fill="none" stroke="currentColor" stroke-width="8"/>
-          <g transform="translate(34 48) scale(.6) translate(-12 -12)" fill="currentColor">
-            <path d="M12 2.4l2.9 6.2 6.7.8-4.9 4.6 1.3 6.6-6-3.3-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z"/>
-          </g>
+      <svg class="frag-stars" viewBox="0 0 210 96">
+        <g class="fp" data-part="1" transform="translate(25.6 39.6) scale(1.7)">
+          <path d="M12 2.4l2.9 6.2 6.7.8-4.9 4.6 1.3 6.6-6-3.3-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z" fill="currentColor"/>
         </g>
-        <g class="fp" data-part="2">
-          <rect x="58" y="42" width="116" height="12" rx="6" fill="currentColor"/>
+        <g class="fp" data-part="2" transform="translate(84.6 15.6) scale(1.7)">
+          <path d="M12 2.4l2.9 6.2 6.7.8-4.9 4.6 1.3 6.6-6-3.3-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z" fill="currentColor"/>
         </g>
-        <g class="fp" data-part="3">
-          <rect x="126" y="54" width="12" height="24" rx="4" fill="currentColor"/>
-          <rect x="148" y="54" width="12" height="17" rx="4" fill="currentColor"/>
+        <g class="fp" data-part="3" transform="translate(143.6 39.6) scale(1.7)">
+          <path d="M12 2.4l2.9 6.2 6.7.8-4.9 4.6 1.3 6.6-6-3.3-6 3.3 1.3-6.6L2.4 9.4l6.7-.8z" fill="currentColor"/>
         </g>
       </svg>
     </div>

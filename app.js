@@ -8,19 +8,6 @@ const CONFIG = {
   name: 'Tapsi__',
   realName: 'Лиза',
 
-  // Подарок. Пока заглушка: пусто = на странице нет ни кода, ни кнопки,
-  // только строчка «напиши мне». Когда подарок будет — впиши сюда
-  // code (например 'XXXX-XXXX-XXXX'), url и нужный текст.
-  gift: {
-    code: '',
-    url: '',
-    title: 'Твой подарок',
-    kicker: 'подарок',
-    subtitle: 'Спрятан, но не потерян. Он уже ждёт.',
-    note: 'Дойди до этого экрана и напиши мне — отдам лично. Без повода, без срока годности.',
-    button: 'забрать'
-  },
-
   sound: true
 };
 
@@ -369,9 +356,9 @@ const rewardText = $('#reward-text');
 const rewardNext = $('#reward-next');
 
 const REWARDS = {
-  1: { title: 'Созвездие сошлось', text: 'Первая часть ключа у тебя. Осталось две.' },
-  2: { title: 'Пятнадцать из пятнадцати', text: 'Стержень ключа на месте. Ещё один кусочек.' },
-  3: { title: 'Картинка собрана', text: 'Бородка. Ключ собран — письмо дальше.' }
+  1: { title: 'Созвездие сошлось', text: 'Первая звезда зажглась. Осталось две.' },
+  2: { title: 'Пятнадцать из пятнадцати', text: 'Вторая звезда на небе. Осталась одна.' },
+  3: { title: 'Картинка собрана', text: 'Третья звезда. Дальше - письмо.' }
 };
 
 let rewardAdvance = null;
@@ -793,7 +780,6 @@ const jigsaw = (() => {
 /* =========================================================
    ФИНАЛ
    ========================================================= */
-const finalKey = $('#final-key');
 
 function goFinal() {
   showScreen('final');
@@ -801,90 +787,17 @@ function goFinal() {
 
   setTimeout(() => {
     sfx.final();
-    finalKey.classList.add('is-on');
-    const r = finalKey.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 40);
-    burst(window.innerWidth * 0.16, window.innerHeight * 0.3, 20);
-    burst(window.innerWidth * 0.84, window.innerHeight * 0.26, 20);
+    burst(window.innerWidth / 2, window.innerHeight * 0.3, 34);
+    burst(window.innerWidth * 0.16, window.innerHeight * 0.34, 20);
+    burst(window.innerWidth * 0.84, window.innerHeight * 0.3, 20);
   }, 520);
 }
-
-/* ---------- подарок ---------- */
-(function setupGift() {
-  const g = CONFIG.gift;
-  $('#gift-title').textContent = g.title;
-  $('#gift-kicker').textContent = g.kicker;
-  $('#gift-sub').textContent = g.subtitle;
-
-  const codeEl = $('#gift-code');
-  const cta = $('#redeem');
-  const note = $('#gift-note');
-
-  if (g.code) {
-    codeEl.hidden = false;
-    codeEl.textContent = g.code;
-  } else {
-    codeEl.hidden = true;
-  }
-
-  if (g.code && g.url) {
-    cta.hidden = false;
-    cta.href = g.url;
-    cta.textContent = g.button || 'забрать';
-  } else {
-    cta.hidden = true;
-  }
-
-  note.textContent = g.note;
-
-  function copyNow(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
-    ta.remove();
-  }
-
-  cta.addEventListener('click', (e) => {
-    if (!g.code || !g.url) return;
-    e.preventDefault();
-    if (cta.dataset.busy) return;
-    cta.dataset.busy = '1';
-
-    const tab = window.open('', '_blank');
-    const go = () => {
-      if (tab && !tab.closed) {
-        try { tab.location.replace(g.url); } catch (_) { window.location.href = g.url; }
-      } else {
-        window.location.href = g.url;
-      }
-      const r = cta.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top, 14);
-      note.textContent = 'Код скопирован. Вставь его на странице и жми «забрать».';
-      setTimeout(() => { note.textContent = g.note; }, 8000);
-      setTimeout(() => { delete cta.dataset.busy; }, 900);
-    };
-
-    copyNow(g.code);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(g.code).then(go, go);
-    } else {
-      go();
-    }
-  });
-})();
 
 /* ---------- рестарт ---------- */
 function resetAll() {
   state.done = [false, false, false];
   state.level = 1;
   state.started = false;
-  finalKey.classList.remove('is-on');
   hud.classList.remove('is-visible');
   reward.hidden = true;
   reward.classList.remove('is-open');
@@ -961,7 +874,7 @@ bgm.addEventListener('error', () => {
 
 function startMusic() {
   if (!musicReady) return;
-  const target = 0.25; // «чуть потише»: фон, а не концерт
+  const target = 0.18; // совсем фон: музыка не должна перекрывать мысли
   const p = bgm.play();
   if (p && p.catch) p.catch(() => {});
   bgm.volume = 0;
