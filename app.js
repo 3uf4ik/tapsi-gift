@@ -339,6 +339,7 @@ function updateHud() {
 
 function showScreen(name) {
   $$('.scene').forEach((s) => s.classList.toggle('is-active', s.id === 'screen-' + name));
+  document.body.classList.toggle('is-letter', name === 'final');
   window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 }
 
@@ -422,23 +423,59 @@ const constellation = (() => {
   const numEl = $('#const-num');
 
   const TOTAL = 12;
+  const SAMPLES = 720;
 
+  const heartXY = (t) => ({
+    x: 16 * Math.pow(Math.sin(t), 3),
+    y: 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)
+  });
+
+  // Обводим настоящую кривую сердца плотной ломаной, а звёзды ставим
+  // через равные расстояния по дуге — так и фигура, и шаг звёзд плавные.
   const POINTS = (() => {
-    const raw = [];
-    for (let i = 0; i < TOTAL; i++) {
-      const t = (Math.PI * 2 * i) / TOTAL;
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      raw.push({ x, y });
+    const curve = [];
+    for (let i = 0; i <= SAMPLES; i++) curve.push(heartXY((Math.PI * 2 * i) / SAMPLES));
+
+    const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+    const cum = [0];
+    for (let i = 1; i < curve.length; i++) cum.push(cum[i - 1] + dist(curve[i - 1], curve[i]));
+    const total = cum[cum.length - 1];
+
+    const idx = [];
+    for (let k = 0; k < TOTAL; k++) {
+      const target = (total * k) / TOTAL;
+      let best = 0;
+      for (let i = 1; i < cum.length; i++) {
+        if (Math.abs(cum[i] - target) < Math.abs(cum[best] - target)) best = i;
+      }
+      idx.push(best);
     }
-    const xs = raw.map((p) => p.x);
-    const ys = raw.map((p) => p.y);
+
+    const arcs = idx.map((start, k) => {
+      const end = idx[(k + 1) % TOTAL];
+      if (end > start) return curve.slice(start, end + 1);
+      return curve.slice(start).concat(curve.slice(0, end + 1));
+    });
+
+    const flat = curve;
+    const xs = flat.map((p) => p.x);
+    const ys = flat.map((p) => p.y);
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
-    return raw.map((p) => ({
-      x: 15 + ((p.x - minX) / (maxX - minX)) * 70,
-      y: 87 - ((p.y - minY) / (maxY - minY)) * 72
-    }));
+
+    // ширину задаём, высоту считаем по пропорциям кривой и центрируем
+    const w = 72;
+    const scale = w / (maxX - minX);
+    const h = (maxY - minY) * scale;
+    const map = (p) => ({
+      x: 50 - w / 2 + (p.x - minX) * scale,
+      y: 50 + h / 2 - (p.y - minY) * scale
+    });
+
+    return {
+      arcs: arcs.map((arc) => arc.map(map)),
+      stars: arcs.map((arc) => map(arc[0]))
+    };
   })();
 
   let next = 0;
@@ -454,23 +491,24 @@ const constellation = (() => {
     stars = [];
     lines = [];
 
-    for (let i = 0; i < TOTAL; i++) {
-      const p = POINTS[i];
-      const to = POINTS[(i + 1) % TOTAL];
+    POINTS.arcs.forEach((arc) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const d = arc
+        .map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2))
+        .join(' ');
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'const-line');
+      svg.appendChild(path);
 
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', p.x);
-      line.setAttribute('y1', p.y);
-      line.setAttribute('x2', to.x);
-      line.setAttribute('y2', to.y);
-      line.setAttribute('vector-effect', 'non-scaling-stroke');
-      line.setAttribute('class', 'const-line');
-      svg.appendChild(line);
-      lines.push(line);
-    }
+      // линия «прорисовывается» по мере кликов
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len.toFixed(2);
+      path.style.strokeDashoffset = len.toFixed(2);
 
-    for (let i = 0; i < TOTAL; i++) {
-      const p = POINTS[i];
+      lines.push(path);
+    });
+
+    POINTS.stars.forEach((p, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'const-star';
@@ -482,7 +520,7 @@ const constellation = (() => {
       b.addEventListener('click', () => tap(i, b));
       field.appendChild(b);
       stars.push(b);
-    }
+    });
   }
 
   function paint() {
@@ -923,16 +961,17 @@ bgm.addEventListener('error', () => {
 
 function startMusic() {
   if (!musicReady) return;
+  const target = 0.25; // «чуть потише»: фон, а не концерт
   const p = bgm.play();
   if (p && p.catch) p.catch(() => {});
   bgm.volume = 0;
   let v = 0;
   clearInterval(musicRamp);
   musicRamp = setInterval(() => {
-    v = Math.min(0.4, v + 0.02);
+    v = Math.min(target, v + 0.015);
     bgm.volume = v;
-    if (v >= 0.4) clearInterval(musicRamp);
-  }, 90);
+    if (v >= target) clearInterval(musicRamp);
+  }, 110);
   musicBtn.classList.remove('is-paused');
   musicBtn.setAttribute('aria-label', 'Выключить музыку');
 }
