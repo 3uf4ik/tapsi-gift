@@ -1,5 +1,5 @@
 /* =========================================================
-   Tapsi__ — открытка-квест под звёздами
+   Tapsi__ — сказка на ночь
    ========================================================= */
 
 /* ---------- настройки ---------- */
@@ -15,7 +15,7 @@ const CONFIG = {
     code: '',
     url: '',
     title: 'Твой подарок',
-    kicker: 'сюрприз',
+    kicker: 'подарок',
     subtitle: 'Спрятан, но не потерян. Он уже ждёт.',
     note: 'Дойди до этого экрана и напиши мне — отдам лично. Без повода, без срока годности.',
     button: 'забрать'
@@ -80,25 +80,90 @@ const sfx = {
               tone({ freq: f, dur: 0.6, type: 'sine', vol: 0.035, at: i * 0.12 })); }
 };
 
-/* ---------- небо: звёзды ---------- */
+/* ---------- небо: звёзды и тёплые огоньки ---------- */
 (function makeSky() {
   const box = $('#sky-stars');
-  if (!box) return;
-  const n = window.innerWidth < 620 ? 70 : 120;
-  let html = '';
-  for (let i = 0; i < n; i++) {
-    const size = rand(1, 2.6).toFixed(1);
-    const x = rand(0, 100).toFixed(2);
-    const y = rand(0, 100).toFixed(2);
-    const dur = rand(3.5, 8).toFixed(1);
-    const delay = rand(0, 8).toFixed(1);
-    const op = rand(0.35, 0.9).toFixed(2);
-    html += '<span class="star" style="left:' + x + '%;top:' + y + '%;width:' + size +
-            'px;height:' + size + 'px;opacity:' + op + ';animation-duration:' + dur +
-            's;animation-delay:-' + delay + 's"></span>';
+  if (box) {
+    const n = window.innerWidth < 620 ? 80 : 140;
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const size = rand(1, 2.5).toFixed(1);
+      const x = rand(0, 100).toFixed(2);
+      const y = rand(0, 78).toFixed(2);
+      const dur = rand(3.5, 8).toFixed(1);
+      const delay = rand(0, 8).toFixed(1);
+      const op = rand(0.35, 0.9).toFixed(2);
+      html += '<span class="star" style="left:' + x + '%;top:' + y + '%;width:' + size +
+              'px;height:' + size + 'px;opacity:' + op + ';animation-duration:' + dur +
+              's;animation-delay:-' + delay + 's"></span>';
+    }
+    box.innerHTML = html;
   }
-  box.innerHTML = html;
+
+  const bokeh = $('#bokeh');
+  if (bokeh) {
+    const total = window.innerWidth < 620 ? 10 : 18;
+    let html = '';
+    for (let i = 0; i < total; i++) {
+      const size = rand(10, 38).toFixed(0);
+      html += '<span style="left:' + rand(2, 96).toFixed(1) + '%;top:' + rand(30, 98).toFixed(1) +
+              '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + rand(12, 26).toFixed(1) +
+              's;animation-delay:-' + rand(0, 18).toFixed(1) + 's"></span>';
+    }
+    bokeh.innerHTML = html;
+  }
 })();
+
+/* ---------- снег ---------- */
+const snowCanvas = $('#snow');
+const snc = snowCanvas.getContext('2d');
+let snowW = 0, snowH = 0, snowDpr = 1, flakes = [];
+
+function sizeSnow() {
+  snowDpr = Math.min(window.devicePixelRatio || 1, 2);
+  snowW = window.innerWidth;
+  snowH = window.innerHeight;
+  snowCanvas.width = Math.round(snowW * snowDpr);
+  snowCanvas.height = Math.round(snowH * snowDpr);
+  snc.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
+
+  const total = snowW < 620 ? 54 : 96;
+  flakes = [];
+  for (let i = 0; i < total; i++) {
+    flakes.push({
+      x: rand(0, snowW),
+      y: rand(0, snowH),
+      r: rand(0.7, 2.3),
+      vy: rand(0.22, 0.7),
+      vx: rand(-0.16, 0.3),
+      a: rand(0.25, 0.75),
+      ph: rand(0, Math.PI * 2),
+      sp: rand(0.006, 0.016)
+    });
+  }
+}
+
+function snowTick(t) {
+  snc.clearRect(0, 0, snowW, snowH);
+  for (const f of flakes) {
+    f.ph += f.sp;
+    f.x += f.vx + Math.sin(f.ph) * 0.22;
+    f.y += f.vy;
+    if (f.y > snowH + 6) { f.y = -6; f.x = rand(0, snowW); }
+    if (f.x > snowW + 6) f.x = -6;
+    if (f.x < -6) f.x = snowW + 6;
+    snc.globalAlpha = f.a;
+    snc.fillStyle = '#e8f1ff';
+    snc.beginPath();
+    snc.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snc.fill();
+  }
+  snc.globalAlpha = 1;
+  if (!reducedMotion) requestAnimationFrame(snowTick);
+}
+
+sizeSnow();
+if (!reducedMotion) requestAnimationFrame(snowTick);
 
 /* ---------- частицы: звёздная пыль + искры ---------- */
 const fxCanvas = $('#fx');
@@ -106,8 +171,8 @@ const fxc = fxCanvas.getContext('2d');
 let fxW = 0, fxH = 0, fxDpr = 1;
 let trail = [], confetti = [], fxRaf = null, fxLast = 0;
 
-const CONFETTI_COLORS = ['#f7d9a0', '#ffeccd', '#a9c9ff', '#c9b8f7', '#fff6e2', '#8fd2e6'];
-const TRAIL_COLORS = ['#f7d9a0', '#ffeccd', '#a9c9ff', '#c9b8f7'];
+const CONFETTI_COLORS = ['#f4d59c', '#ffeccd', '#b9ddff', '#f2a8bf', '#a8e6cf', '#fff6e2'];
+const TRAIL_COLORS = ['#f4d59c', '#ffeccd', '#b9ddff', '#f2a8bf'];
 
 function sizeFx() {
   fxDpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -125,6 +190,16 @@ function ensureLoop() {
   }
 }
 
+function drawSparkle(ctx, size) {
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.quadraticCurveTo(size * 0.16, -size * 0.16, size, 0);
+  ctx.quadraticCurveTo(size * 0.16, size * 0.16, 0, size);
+  ctx.quadraticCurveTo(-size * 0.16, size * 0.16, -size, 0);
+  ctx.quadraticCurveTo(-size * 0.16, -size * 0.16, 0, -size);
+  ctx.fill();
+}
+
 function fxTick(t) {
   if (!fxLast) fxLast = t;
   const dt = Math.min(34, t - fxLast);
@@ -138,7 +213,7 @@ function fxTick(t) {
     p.x += p.vx * k;
     p.y += p.vy * k;
     p.vy += 0.008 * k;
-    p.life -= 0.028 * k;
+    p.life -= 0.03 * k;
     if (p.life <= 0) { trail.splice(i, 1); continue; }
     fxc.globalAlpha = Math.max(0, p.life) * 0.8;
     fxc.fillStyle = p.color;
@@ -149,7 +224,7 @@ function fxTick(t) {
 
   for (let i = confetti.length - 1; i >= 0; i--) {
     const p = confetti[i];
-    p.vy += 0.16 * k;
+    p.vy += 0.15 * k;
     p.vx *= 0.995;
     p.x += p.vx * k;
     p.y += p.vy * k;
@@ -162,8 +237,8 @@ function fxTick(t) {
     fxc.rotate(p.rot);
     fxc.fillStyle = p.color;
     fxc.shadowColor = p.color;
-    fxc.shadowBlur = 8;
-    fxc.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    fxc.shadowBlur = 10;
+    drawSparkle(fxc, p.size);
     fxc.restore();
   }
 
@@ -179,32 +254,31 @@ function fxTick(t) {
 
 function spawnTrail(x, y) {
   if (reducedMotion) return;
-  if (trail.length > 220) return;
+  if (trail.length > 200) return;
   trail.push({
     x: x + rand(-4, 4),
     y: y + rand(-4, 4),
     vx: rand(-0.5, 0.5),
     vy: rand(-0.2, 0.9),
-    size: rand(1.4, 3.2),
+    size: rand(1.2, 2.8),
     life: 1,
     color: TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)]
   });
   ensureLoop();
 }
 
-function burst(x, y, n = 70) {
+function burst(x, y, n = 18) {
   if (reducedMotion) return;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
-    const sp = rand(1.4, 7.5);
+    const sp = rand(1.2, 6.4);
     confetti.push({
       x, y,
       vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp - 2.2,
-      w: rand(3, 8),
-      h: rand(5, 11),
+      vy: Math.sin(a) * sp - 2,
+      size: rand(2.4, 6),
       rot: rand(0, 6.28),
-      vr: rand(-0.24, 0.24),
+      vr: rand(-0.2, 0.2),
       life: 1,
       color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]
     });
@@ -216,8 +290,26 @@ window.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse' || e.pointerType === 'pen') spawnTrail(e.clientX, e.clientY);
 }, { passive: true });
 
-window.addEventListener('resize', sizeFx);
+window.addEventListener('resize', () => { sizeFx(); sizeSnow(); });
 sizeFx();
+
+/* ---------- счётчики-звёздочки ---------- */
+function makeTally(box, numEl, total, suffixWord) {
+  box.innerHTML = '';
+  const marks = [];
+  for (let i = 0; i < total; i++) {
+    const mark = document.createElement('i');
+    box.appendChild(mark);
+    marks.push(mark);
+  }
+  return {
+    set(value) {
+      marks.forEach((m, i) => m.classList.toggle('is-on', i < value));
+      numEl.textContent = value + ' / ' + total;
+      if (suffixWord) numEl.setAttribute('aria-label', value + ' из ' + total + ' ' + suffixWord);
+    }
+  };
+}
 
 /* ---------- состояние ---------- */
 const state = {
@@ -246,7 +338,7 @@ function updateHud() {
 }
 
 function showScreen(name) {
-  $$('.screen').forEach((s) => s.classList.toggle('is-active', s.id === 'screen-' + name));
+  $$('.scene').forEach((s) => s.classList.toggle('is-active', s.id === 'screen-' + name));
   window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
 }
 
@@ -298,7 +390,7 @@ function showReward(n) {
   rewardFrag.style.animation = '';
 
   const rect = rewardFrag.getBoundingClientRect();
-  burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+  burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
 
   rewardAdvance = n;
 }
@@ -317,35 +409,44 @@ rewardNext.addEventListener('click', () => {
     rewardNext.disabled = false;
     if (n < 3) startLevel(n + 1);
     else goFinal();
-  }, 320);
+  }, 340);
 });
 
 /* =========================================================
-   УРОВЕНЬ 1 — созвездие
+   УРОВЕНЬ 1 — созвездие-сердце
    ========================================================= */
 const constellation = (() => {
   const board = $('#skyboard');
   const field = $('#const-field');
   const svg = $('#const-lines');
-  const fillEl = $('#const-fill');
   const numEl = $('#const-num');
 
   const TOTAL = 12;
 
-  const POINTS = [];
-  for (let i = 0; i < TOTAL; i++) {
-    const t = (Math.PI * 2 * i) / TOTAL + Math.PI / 12;
-    POINTS.push({
-      x: 50 + 32 * Math.cos(t),
-      y: 50 + 24 * Math.sin(t) * Math.cos(t)
-    });
-  }
+  const POINTS = (() => {
+    const raw = [];
+    for (let i = 0; i < TOTAL; i++) {
+      const t = (Math.PI * 2 * i) / TOTAL;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      raw.push({ x, y });
+    }
+    const xs = raw.map((p) => p.x);
+    const ys = raw.map((p) => p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    return raw.map((p) => ({
+      x: 15 + ((p.x - minX) / (maxX - minX)) * 70,
+      y: 87 - ((p.y - minY) / (maxY - minY)) * 72
+    }));
+  })();
 
   let next = 0;
   let active = false;
   let complete = false;
   let stars = [];
   let lines = [];
+  let tally = null;
 
   function build() {
     field.innerHTML = '';
@@ -355,9 +456,9 @@ const constellation = (() => {
 
     for (let i = 0; i < TOTAL; i++) {
       const p = POINTS[i];
+      const to = POINTS[(i + 1) % TOTAL];
 
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      const to = POINTS[(i + 1) % TOTAL];
       line.setAttribute('x1', p.x);
       line.setAttribute('y1', p.y);
       line.setAttribute('x2', to.x);
@@ -390,9 +491,7 @@ const constellation = (() => {
       el.classList.toggle('is-next', active && !complete && i === next);
     });
     lines.forEach((el, i) => el.classList.toggle('is-on', i < next - 1 || (complete && i === TOTAL - 1)));
-
-    fillEl.style.width = (next / TOTAL) * 100 + '%';
-    numEl.textContent = next + ' / ' + TOTAL;
+    if (tally) tally.set(next);
   }
 
   function tap(i, el) {
@@ -411,7 +510,7 @@ const constellation = (() => {
     paint();
 
     const r = el.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 8);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 6);
 
     if (next >= TOTAL) finish();
   }
@@ -419,9 +518,9 @@ const constellation = (() => {
   function finish() {
     complete = true;
     board.classList.add('is-done');
-    burst(window.innerWidth / 2, window.innerHeight * 0.46, 26);
+    burst(window.innerWidth / 2, window.innerHeight * 0.44, 24);
 
-    setTimeout(() => onLevelComplete(1), 900);
+    setTimeout(() => onLevelComplete(1), 1000);
   }
 
   function start() {
@@ -429,6 +528,7 @@ const constellation = (() => {
     active = true;
     complete = false;
     board.classList.remove('is-done');
+    tally = makeTally($('#const-tally'), numEl, TOTAL, 'звёзд');
     build();
     paint();
   }
@@ -441,19 +541,14 @@ const constellation = (() => {
    ========================================================= */
 const starfall = (() => {
   const field = $('#stars-field');
-  const fillEl = $('#stars-fill');
   const numEl = $('#stars-num');
   const NEED = 15;
-  const COLORS = ['#ffe6b0', '#cfe2ff', '#c9b8f7', '#f7c9a6', '#a9e4ff', '#ffd0e2'];
+  const COLORS = ['#ffe6b0', '#cfe2ff', '#f0c4d8', '#f7c9a6', '#b9e8dd', '#ffd0e2'];
 
   let count = 0;
   let timer = null;
   let active = false;
-
-  function update() {
-    fillEl.style.width = Math.min(100, (count / NEED) * 100) + '%';
-    numEl.textContent = count + ' / ' + NEED;
-  }
+  let tally = null;
 
   function catchStar(el) {
     if (!active || el.classList.contains('is-caught')) return;
@@ -470,7 +565,7 @@ const starfall = (() => {
     el.classList.add('is-caught');
 
     count++;
-    update();
+    if (tally) tally.set(count);
     sfx.pop();
 
     const plus = document.createElement('span');
@@ -479,11 +574,11 @@ const starfall = (() => {
     plus.style.left = (er.left - fr.left + er.width / 2) + 'px';
     plus.style.top = (er.top - fr.top + er.height / 2) + 'px';
     field.appendChild(plus);
-    setTimeout(() => plus.remove(), 800);
+    setTimeout(() => plus.remove(), 860);
 
-    burst(er.left + er.width / 2, er.top + er.height / 2, 6);
+    burst(er.left + er.width / 2, er.top + er.height / 2, 5);
 
-    setTimeout(() => el.remove(), 420);
+    setTimeout(() => el.remove(), 440);
 
     if (count >= NEED) finish();
   }
@@ -495,13 +590,14 @@ const starfall = (() => {
     el.className = 'fall-star';
     el.setAttribute('aria-label', 'звезда');
 
-    const size = Math.round(rand(34, 52));
-    el.style.left = rand(2, 84) + '%';
+    const size = Math.round(rand(34, 54));
+    el.style.left = rand(2, 82) + '%';
     el.style.width = size + 'px';
     el.style.height = size + 'px';
     el.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
-    el.style.setProperty('--dx', Math.round(rand(-60, 60)) + 'px');
-    el.style.animationDuration = rand(3.6, 5.6).toFixed(2) + 's';
+    el.style.setProperty('--dx', Math.round(rand(-70, 70)) + 'px');
+    el.style.setProperty('--fall', (field.clientHeight + 150) + 'px');
+    el.style.animationDuration = rand(3.8, 6).toFixed(2) + 's';
 
     el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>';
     el.addEventListener('click', () => catchStar(el));
@@ -517,21 +613,22 @@ const starfall = (() => {
     clearInterval(timer);
     timer = null;
     const r = field.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height * 0.4, 30);
+    burst(r.left + r.width / 2, r.top + r.height * 0.4, 26);
     setTimeout(() => {
       field.innerHTML = '';
       onLevelComplete(2);
-    }, 720);
+    }, 760);
   }
 
   function start() {
     field.innerHTML = '';
     count = 0;
     active = true;
-    update();
-    for (let i = 0; i < 3; i++) setTimeout(spawn, i * 240);
+    tally = makeTally($('#stars-tally'), numEl, NEED, 'звёзд');
+    tally.set(0);
+    for (let i = 0; i < 3; i++) setTimeout(spawn, i * 260);
     clearInterval(timer);
-    timer = setInterval(spawn, 460);
+    timer = setInterval(spawn, 500);
   }
 
   return { start };
@@ -543,7 +640,6 @@ const starfall = (() => {
 const jigsaw = (() => {
   const puzzle = $('#puzzle');
   const grid = $('#puzzle-grid');
-  const fillEl = $('#puzzle-fill');
   const numEl = $('#puzzle-num');
 
   const N = 3;
@@ -553,6 +649,7 @@ const jigsaw = (() => {
   let selected = null;
   let active = false;
   let done = false;
+  let tally = null;
 
   function bgPos(piece) {
     const col = piece % N;
@@ -572,8 +669,7 @@ const jigsaw = (() => {
 
   function update() {
     const n = correctCount();
-    fillEl.style.width = (n / TOTAL) * 100 + '%';
-    numEl.textContent = n + ' / ' + TOTAL;
+    if (tally) tally.set(n);
   }
 
   function clearSelection() {
@@ -606,7 +702,7 @@ const jigsaw = (() => {
 
     a.classList.add('is-hint');
     b.classList.add('is-hint');
-    setTimeout(() => { a.classList.remove('is-hint'); b.classList.remove('is-hint'); }, 520);
+    setTimeout(() => { a.classList.remove('is-hint'); b.classList.remove('is-hint'); }, 540);
 
     sfx.match();
     clearSelection();
@@ -642,12 +738,13 @@ const jigsaw = (() => {
     active = false;
     puzzle.classList.add('is-done');
     const r = grid.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 36);
-    setTimeout(() => onLevelComplete(3), 950);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 34);
+    setTimeout(() => onLevelComplete(3), 1050);
   }
 
   function start() {
     active = true;
+    tally = makeTally($('#puzzle-tally'), numEl, TOTAL, 'кусочков');
     build();
     update();
   }
@@ -662,18 +759,16 @@ const finalKey = $('#final-key');
 
 function goFinal() {
   showScreen('final');
-  const steps = state.done.filter(Boolean).length;
-  railFill.style.width = (steps / 3) * 100 + '%';
   updateHud();
 
   setTimeout(() => {
     sfx.final();
     finalKey.classList.add('is-on');
     const r = finalKey.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 46);
-    burst(window.innerWidth * 0.16, window.innerHeight * 0.3, 22);
-    burst(window.innerWidth * 0.84, window.innerHeight * 0.26, 22);
-  }, 500);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 40);
+    burst(window.innerWidth * 0.16, window.innerHeight * 0.3, 20);
+    burst(window.innerWidth * 0.84, window.innerHeight * 0.26, 20);
+  }, 520);
 }
 
 /* ---------- подарок ---------- */
@@ -683,16 +778,15 @@ function goFinal() {
   $('#gift-kicker').textContent = g.kicker;
   $('#gift-sub').textContent = g.subtitle;
 
-  const row = $('#gift-code-row');
   const codeEl = $('#gift-code');
   const cta = $('#redeem');
   const note = $('#gift-note');
 
   if (g.code) {
-    row.hidden = false;
+    codeEl.hidden = false;
     codeEl.textContent = g.code;
   } else {
-    row.hidden = true;
+    codeEl.hidden = true;
   }
 
   if (g.code && g.url) {
@@ -781,15 +875,15 @@ envelope.addEventListener('click', () => {
   setTimeout(() => {
     tone({ freq: 880, dur: 0.24, vol: 0.04 });
     tone({ freq: 1318.5, dur: 0.4, vol: 0.028, at: 0.12 });
-    burst(window.innerWidth / 2, window.innerHeight / 2, 28);
-  }, 220);
+    burst(window.innerWidth / 2, window.innerHeight / 2, 26);
+  }, 240);
 
   setTimeout(() => {
     state.started = true;
     hud.classList.add('is-visible');
     showScreen('levels');
     startLevel(1);
-  }, 800);
+  }, 820);
 });
 
 /* ---------- звук: переключатель ---------- */
